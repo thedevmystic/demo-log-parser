@@ -22,7 +22,7 @@ The log format is simple:
 [Timestamp] [Level] [Service] [Status] [Latency]
 ```
 
-1. `[Timestamp]`: It is an ISO 8601 timestamp in UTC. It utilizes the following format: `YYYY-MM-DDTHH:mm:ss.sssZ`.
+1. `[Timestamp]`: It is an ISO 8601 timestamp in UTC. It utilizes the following format: `YYYY-MM-DDTHH:mm:ssZ`.
 2. `[Level]`: The level of the log. It has 3 valid values: `INFO`, `WARN`, and `ERROR`.
 3. `[Service]`: The area of service this log is from. For simplicity we only have 5 services: `auth`, `payment`, `search`, `notification`, `orders`.
 4. `[Status]`: The HTTP status code of the request.
