@@ -16,15 +16,10 @@ project(${DEMOLOGPARSER_PROJECT_ARGUMENTS})
 # Setup Options
 include(MysticSetupOptions)
 mystic_setup_options()
-mystic_setup_third_party_options()
 
 # Extra Configuration
 set(DEMOLOGPARSER_BACKEND "basic" CACHE STRING "Backend to use for the log parser")
 set_property(CACHE DEMOLOGPARSER_BACKEND PROPERTY STRINGS "basic" "optimized")
-
-# Setup Dependencies
-include(MysticDependency)
-mystic_generate_dependencies()
 
 # Target
 add_executable(demo_log_parser)
