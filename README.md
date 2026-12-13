@@ -8,12 +8,12 @@ It features two implementations:
 
 ## Results
 
-| Metric               | Basic | Advanced |
-|----------------------|-------|----------|
-| Runtime (mean ± σ)   | TBD   | TBD      |
-| Throughput (lines/s) | TBD   | TBD      |
-| Throughput (MB/s)    | TBD   | TBD      |
-| Peak memory          | TBD   | TBD      |
+| Metric               | Basic           | Advanced |
+|----------------------|-----------------|----------|
+| Runtime (mean ± σ)   | 3.875 ± 0.043 s | TBD      |
+| Throughput (lines/s) | 2.58 million    | TBD      |
+| Throughput (MB/s)    | ~109            | TBD      |
+| Peak memory          | 35.3 MiB        | TBD      |
 
 ## Log Format
 
@@ -37,9 +37,9 @@ So, an entry may look like:
 
 The advanced implementation is built step by step, and each step is measured:
 
-| Step | Change | Runtime | Speedup vs. basic |
-|------|--------|---------|-------------------|
-| 0 | Baseline | TBD | 1.0x |
+| Step | Change   | Runtime | Speedup vs. basic |
+|------|----------|---------|-------------------|
+| 0    | Baseline | 3.875 s | 1.0x              |
 
 ## Benchmarks
 
