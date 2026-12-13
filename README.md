@@ -24,13 +24,13 @@ The log format is simple:
 
 1. `[Timestamp]`: It is an ISO 8601 timestamp in UTC. It utilizes the following format: `YYYY-MM-DDTHH:mm:ss.sssZ`.
 2. `[Level]`: The level of the log. It has 3 valid values: `INFO`, `WARN`, and `ERROR`.
-3. `[Service]`: The area of service this log is from. For simplicity we only have 5 services: `auth`, `payments`, `search`, `notification`, `orders`.
+3. `[Service]`: The area of service this log is from. For simplicity we only have 5 services: `auth`, `payment`, `search`, `notification`, `orders`.
 4. `[Status]`: The HTTP status code of the request.
-5. `[Latency]`: A value between 0-1000 in milliseconds.
+5. `[Latency]`: A whole value between 0-1000 in milliseconds.
 
 So, an entry may look like:
 ```
-2026-12-15T16:22:34.343Z INFO auth 200 12.32
+2026-12-15T16:22:34.343Z INFO auth 200 123
 ```
 
 ## Optimizations
