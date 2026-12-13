@@ -76,3 +76,13 @@ hyperfine --warmup 2 --runs 10 './build/basic/demo_log_parser logs.txt' './build
 ```
 
 ## Test Environment
+
+| Type | Value |
+| --- | --- |
+| Machine | GitHub Codespaces |
+| CPU | AMD EPYC 7763 (2-Core / 4-Threads) |
+| RAM | 16 GB |
+| OS | Ubuntu 24.04.5 LTS |
+| Compiler | LLVM Clang |
+
+We use GitHub Codespaces, so machine is not a bottleneck.

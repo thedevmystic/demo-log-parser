@@ -48,9 +48,8 @@
       "displayName": "CMake Preset - Release",
       "description": "Standard release configuration.",
       "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Release",
-        "CMAKE_CXX_FLAGS": "-g -fno-omit-frame-pointer",
-        "DEMOLOGPARSER_BUILD_TYPE": "Release",
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+        "DEMOLOGPARSER_BUILD_TYPE": "RelWithDebInfo",
         "DEMOLOGPARSER_ENABLE_LTO": "ON"
       }
     },
