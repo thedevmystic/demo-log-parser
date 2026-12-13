@@ -1,0 +1,78 @@
+# Demo Log Parser
+
+This is a demo project showcasing a C++ implementation of a log parser.
+
+It features two implementations:
+1. A basic implementation: This implementation is simple and naive. It is not intentionally bottlenecked but shows how a simple approach to something can lead to unintentional bottlenecks.
+2. An advanced implementation: This implementation utilizes optimization techniques to make the parser more performant under load. It shows how even a simple thing like a log parser can perform very differently when handled correctly.
+
+## Results
+
+| Metric               | Basic | Advanced |
+|----------------------|-------|----------|
+| Runtime (mean ± σ)   | TBD   | TBD      |
+| Throughput (lines/s) | TBD   | TBD      |
+| Throughput (MB/s)    | TBD   | TBD      |
+| Peak memory          | TBD   | TBD      |
+
+## Log Format
+
+The log format is simple:
+```
+[Timestamp] [Level] [Service] [Status] [Latency]
+```
+
+1. `[Timestamp]`: It is an ISO 8601 timestamp in UTC. It utilizes the following format: `YYYY-MM-DDTHH:mm:ss.sssZ`.
+2. `[Level]`: The level of the log. It has 3 valid values: `INFO`, `WARN`, and `ERROR`.
+3. `[Service]`: The area of service this log is from. For simplicity we only have 5 services: `auth`, `payments`, `search`, `notification`, `orders`.
+4. `[Status]`: The HTTP status code of the request.
+5. `[Latency]`: A value between 0-1000 in milliseconds.
+
+So, an entry may look like:
+```
+2026-12-15T16:22:34.343Z INFO auth 200 12.32
+```
+
+## Optimizations
+
+The advanced implementation is built step by step, and each step is measured:
+
+| Step | Change | Runtime | Speedup vs. basic |
+|------|--------|---------|-------------------|
+| 0 | Baseline | TBD | 1.0x |
+
+## Benchmarks
+
+Both implementations are run on a log file containing 10 million entries. They report:
+- Total lines processed.
+- Error count per service.
+- Average latency.
+- p99 latency.
+
+We then benchmark both of these for:
+- Wall-clock runtime.
+- Throughput (lines/s and MB/s).
+- Peak memory usage.
+
+## How to Run
+
+```bash
+# Generate the log file
+python3 scripts/generate_logs.py --lines 10000000 --seed 42 --output logs.txt
+
+# Build with CMake (Both presets inherits from release)
+cmake --preset basic
+cmake --build --preset basic
+
+cmake --preset advanced
+cmake --build --preset advanced
+
+# Benchmark runtime
+hyperfine --warmup 2 --runs 10 './build/basic/demo_log_parser logs.txt' './build/advanced/demo_log_parser logs.txt'
+
+# Peak memory
+/usr/bin/time -v ./build/basic/demo_log_parser logs.txt
+/usr/bin/time -v ./build/advanced/demo_log_parser logs.txt
+```
+
+## Test Environment

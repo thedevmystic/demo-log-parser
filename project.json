@@ -1,0 +1,22 @@
+{
+  "$schema": "https://mystic-framework.github.io/schema/project.json",
+  "name": "DemoLogParser",
+  "version": "1.0.0",
+  "description": "A demo project for parsing log files. It has two backends: basic and advanced.",
+  "homepage": "https://fiverr.com/thedevmystic",
+  "languages": [
+    "CXX"
+  ],
+  "cxx_standard": "23",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "third_party": [
+      {
+        "name": "Catch2",
+        "version": "3.16.1",
+        "git_url": "https://github.com/catchorg/Catch2.git",
+        "git_tag": "v3.16.1"
+      }
+    ]
+  }
+}

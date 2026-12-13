@@ -1,0 +1,149 @@
+{
+  "version": 9,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 30,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "default",
+      "displayName": "CMake Preset - Default",
+      "description": "Default configuration.",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
+        "DEMOLOGPARSER_BUILD_TYPE": "Release",
+        "DEMOLOGPARSER_ENABLE_BENCHMARKS": "OFF",
+        "DEMOLOGPARSER_ENABLE_COVERAGE": "OFF",
+        "DEMOLOGPARSER_ENABLE_DOCS": "OFF",
+        "DEMOLOGPARSER_ENABLE_EXAMPLES": "OFF",
+        "DEMOLOGPARSER_ENABLE_LTO": "OFF",
+        "DEMOLOGPARSER_ENABLE_LINT": "OFF",
+        "DEMOLOGPARSER_ENABLE_NARCH": "OFF",
+        "DEMOLOGPARSER_ENABLE_PROFILER": "OFF",
+        "DEMOLOGPARSER_ENABLE_SANITIZERS": "OFF",
+        "DEMOLOGPARSER_ENABLE_TESTING": "OFF",
+        "DEMOLOGPARSER_ENABLE_WARNINGS": "OFF"
+      }
+    },
+    {
+      "name": "debug",
+      "inherits": "default",
+      "displayName": "CMake Preset - Debug",
+      "description": "Standard debug configuration.",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "DEMOLOGPARSER_BUILD_TYPE": "Debug",
+        "DEMOLOGPARSER_ENABLE_EXAMPLES": "ON",
+        "DEMOLOGPARSER_ENABLE_TESTING": "ON",
+        "DEMOLOGPARSER_ENABLE_WARNINGS": "ON"
+      }
+    },
+    {
+      "name": "release",
+      "inherits": "default",
+      "displayName": "CMake Preset - Release",
+      "description": "Standard release configuration.",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_CXX_FLAGS": "-g -fno-omit-frame-pointer",
+        "DEMOLOGPARSER_BUILD_TYPE": "Release",
+        "DEMOLOGPARSER_ENABLE_LTO": "ON"
+      }
+    },
+    {
+      "name": "basic",
+      "inherits": "release",
+      "displayName": "CMake Preset - Basic Implementation",
+      "description": "Release configuration for basic backend.",
+      "cacheVariables": {
+        "DEMOLOGPARSER_BACKEND": "basic"
+      }
+    },
+    {
+      "name": "advanced",
+      "inherits": "release",
+      "displayName": "CMake Preset - Advanced Implementation",
+      "description": "Release configuration for advanced backend.",
+      "cacheVariables": {
+        "DEMOLOGPARSER_BACKEND": "advanced"
+      }
+    },
+    {
+      "name": "lint",
+      "inherits": "debug",
+      "displayName": "CMake Preset - Lint",
+      "description": "Debug configuration with static code analysis enabled.",
+      "cacheVariables": {
+        "DEMOLOGPARSER_ENABLE_LINT": "ON"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "default",
+      "displayName": "CMake Build Preset - Default",
+      "description": "Build default configuration.",
+      "configurePreset": "default",
+      "jobs": 0
+    },
+    {
+      "name": "debug",
+      "displayName": "CMake Build Preset - Debug",
+      "description": "Build standard debug configuration.",
+      "configurePreset": "debug",
+      "jobs": 0
+    },
+    {
+      "name": "release",
+      "displayName": "CMake Build Preset - Release",
+      "description": "Build standard release configuration.",
+      "configurePreset": "release",
+      "jobs": 0
+    },
+    {
+      "name": "basic",
+      "displayName": "CMake Build Preset - Basic Implementation",
+      "description": "Build the basic backend.",
+      "configurePreset": "basic",
+      "jobs": 0
+    },
+    {
+      "name": "advanced",
+      "displayName": "CMake Build Preset - Advanced Implementation",
+      "description": "Build the advanced backend.",
+      "configurePreset": "advanced",
+      "jobs": 0
+    },
+    {
+      "name": "lint",
+      "displayName": "CMake Build Preset - Lint",
+      "description": "Build debug configuration with static code analysis enabled.",
+      "configurePreset": "lint",
+      "jobs": 0
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "debug",
+      "displayName": "CMake Test Preset - Debug",
+      "description": "Run tests for the debug configuration.",
+      "configurePreset": "debug",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "lint",
+      "displayName": "CMake Test Preset - Lint",
+      "description": "Run tests for the lint configuration.",
+      "configurePreset": "lint",
+      "output": {
+        "outputOnFailure": true
+      }
+    }
+  ]
+}
