@@ -40,7 +40,14 @@ The advanced implementation is built step by step, and each step is measured:
 | Step | Change            | Runtime | Speedup vs. basic |
 |------|-------------------|---------|-------------------|
 | 0    | Baseline          | 3.875 s | 1.0x              |
-| 1    | Zero-Copy Parsing | 1.150 s | 3.45x             |
+| 1    | Zero-copy Parsing | 1.150 s | 3.45x             |
+
+## What Changed?
+
+| Step | Change            | Description |
+| ---- | ----------------- | ----------- |
+| 0    | Baseline          | A naive implementation using `getline`, string streams, and sorting. |
+| 1    | Zero-copy Parsing | Switching from strings and streams to `string_view` and `std::from_chars` manual parsing. |
 
 ## Benchmarks
 
