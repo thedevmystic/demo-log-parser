@@ -21,7 +21,6 @@
 
 #include "optimized_log_parser.hpp"
 
-#include <algorithm>
 #include <array>
 #include <charconv>
 #include <cstdint>
@@ -32,9 +31,11 @@
 #include <stdexcept>
 #include <string>
 #include <string_view>
-#include <vector>
 
 namespace {
+
+constexpr std::uint16_t kMaxLatency = 1000;
+using Histogram = std::array<std::uint64_t, kMaxLatency + 1>;
 
 /// @brief Helper to read a file and return ifstream object.
 std::ifstream ReadFile(const std::filesystem::path& file) {
@@ -60,9 +61,9 @@ std::uint16_t ParseLatency(std::string_view latency_str) {
   return latency;
 }
 
-/// @brief Helper to parse a line from the log file and fills latencies and error_per_service map.
+/// @brief Helper to parse a line from the log file and fills histogram and error_per_service map.
 void ParseLine(std::string_view line,
-               std::vector<std::uint16_t>& latencies,
+               Histogram& histogram,
                std::map<std::string, std::uint64_t>& error_per_service) {
   // Format: [Timestamp] [Level] [Service] [Status] [Latency]
   // We only need to extract Level, Service, and Latency for our report.
@@ -79,36 +80,45 @@ void ParseLine(std::string_view line,
   }
   tokens.back() = remaining;
 
-  latencies.push_back(ParseLatency(tokens[4]));
+  const std::uint16_t latency = ParseLatency(tokens[4]);
+  if (latency > kMaxLatency) {
+    throw std::runtime_error("Latency exceeds maximum allowed value: " + std::to_string(latency));
+  }
+  histogram[latency]++;
   if (tokens[1] == "ERROR") {
     error_per_service[std::string(tokens[2])]++;
   }
 }
 
-/// @brief Helper to calculate average latency from the latencies vector.
-double CalculateAverageLatency(const std::vector<std::uint16_t>& latencies) {
-  if (latencies.empty()) {
-    return 0;
-  }
-
+/// @brief Helper to calculate total lines, average and p99 latency from the histogram.
+void CalculateStats(const Histogram& histogram, mystic::Report& report) {
+  std::uint64_t total = 0;
   std::uint64_t sum = 0;
-  for (const auto& latency : latencies) {
-    sum += latency;
+  for (std::size_t latency = 0; latency < histogram.size(); ++latency) {
+    total += histogram[latency];
+    sum += histogram[latency] * latency;
+  }
+  // Total lines processed
+  report.total_lines = total;
+  if (total == 0) {
+    report.average_latency = 0;
+    report.p99_latency = 0;
+    return;
   }
 
-  return static_cast<double>(sum) / static_cast<double>(latencies.size());
-}
+  // Average latency
+  report.average_latency = static_cast<double>(sum) / static_cast<double>(total);
 
-/// @brief Helper to calculate p99 latency from the latencies vector. Reorders the vector.
-double CalculateP99Latency(std::vector<std::uint16_t>& latencies) {
-  if (latencies.empty()) {
-    return 0;
+  // 99th percentile latency
+  const std::uint64_t rank = ((total * 99) + 99) / 100;
+  std::uint64_t cumulative = 0;
+  for (std::size_t latency = 0; latency < histogram.size(); ++latency) {
+    cumulative += histogram[latency];
+    if (cumulative >= rank) {
+      report.p99_latency = static_cast<double>(latency);
+      break;
+    }
   }
-
-  const std::size_t index = (((latencies.size() * 99) + 99) / 100) - 1;
-  std::ranges::nth_element(latencies, latencies.begin() + static_cast<std::ptrdiff_t>(index));
-
-  return static_cast<double>(latencies[index]);
 }
 
 }  // namespace
@@ -117,15 +127,13 @@ namespace mystic {
 
 Report OptimizedLogParser::Parse(const std::filesystem::path& file) {
   Report report;
-  std::vector<std::uint16_t> latencies;
+  Histogram histogram{};
   std::ifstream ifs = ReadFile(file);
   std::string line;
   while (std::getline(ifs, line)) {
-    ParseLine(line, latencies, report.errors_per_service);
+    ParseLine(line, histogram, report.errors_per_service);
   }
-  report.total_lines = latencies.size();
-  report.average_latency = CalculateAverageLatency(latencies);
-  report.p99_latency = CalculateP99Latency(latencies);
+  CalculateStats(histogram, report);
   return report;
 }
 
