@@ -99,14 +99,16 @@ double CalculateAverageLatency(const std::vector<std::uint16_t>& latencies) {
   return static_cast<double>(sum) / static_cast<double>(latencies.size());
 }
 
-/// @brief Helper to calculate p99 latency from the latencies vector. Assumes the vector is sorted.
-double CalculateP99Latency(const std::vector<std::uint16_t>& latencies) {
+/// @brief Helper to calculate p99 latency from the latencies vector. Reorders the vector.
+double CalculateP99Latency(std::vector<std::uint16_t>& latencies) {
   if (latencies.empty()) {
     return 0;
   }
 
   const std::size_t index = (((latencies.size() * 99) + 99) / 100) - 1;
-  return latencies[index];
+  std::ranges::nth_element(latencies, latencies.begin() + static_cast<std::ptrdiff_t>(index));
+
+  return static_cast<double>(latencies[index]);
 }
 
 }  // namespace
@@ -121,7 +123,6 @@ Report OptimizedLogParser::Parse(const std::filesystem::path& file) {
   while (std::getline(ifs, line)) {
     ParseLine(line, latencies, report.errors_per_service);
   }
-  std::ranges::sort(latencies);
   report.total_lines = latencies.size();
   report.average_latency = CalculateAverageLatency(latencies);
   report.p99_latency = CalculateP99Latency(latencies);
