@@ -13,7 +13,35 @@ It features two implementations:
 | Runtime (mean ± σ)   | 3.875 ± 0.043 s | TBD      |
 | Throughput (lines/s) | 2.58 million    | TBD      |
 | Throughput (MB/s)    | ~109            | TBD      |
-| Peak memory          | 35.3 MiB        | TBD      |
+| Memory Usage         | ~18.96 MiB      | TBD      |
+
+## Runtime
+
+Runtime is calculated by hyperfine. It is total wall-clock time that the program spent.
+
+## Throughput
+
+- For lines/s it is calculated as `10,000,000 / total time`.
+- For MB/s it is calculated as `421 MB / total time`. (The `logs.txt` file of length `10,000,000` lines with seed `42` is 421 MB).
+
+## Memory Usage
+
+Memory usage is calculated using private memory provided to the program (RssAnon).
+To verify it yourself, include `print_rss_anon.hpp` in the parser's implementation file, and add `PrintRssAnon();` before `return report;`.
+
+Example:
+```cpp
+#include "print_rss_anon.hpp"
+
+OptimizedLogParser::Parse(...) {
+  // ...
+  PrintRssAnon();
+  return report;
+}
+```
+
+> **NOTE:** Total RSS of advanced version is 404 MiB because it includes memory-mapped log file but it can be reclaimed by the OS.
+> That's why we use RssAnon to showcase actual private memory.
 
 ## Log Format
 
@@ -43,6 +71,7 @@ The advanced implementation is built step by step, and each step is measured:
 | 1    | Zero-copy Parsing    | 1.150 s | 3.45x             |
 | 2a   | Algorithm            | 0.752 s | 5.16x             |
 | 2b   | Histogram Percentile | 0.711 s | 5.5x              |
+| 3    | Memory-mapping       | 0.428 s | 9.0x              |
 
 ## What Changed?
 
@@ -50,8 +79,9 @@ The advanced implementation is built step by step, and each step is measured:
 | ---- | -------------------- | ----------- |
 | 0    | Baseline             | A naive implementation using `getline`, string streams, and sorting. |
 | 1    | Zero-copy Parsing    | Switching from strings and streams to `string_view` and `std::from_chars` manual parsing. |
-| 2a   | Algorithm            | Switching from `std::sort` to `std::nth_partition`. |
-| 2b   | Histogram Percentile | Switching from vector to store latencies to using a histogram. This exploits the fact that we have only 1000 valid latency values. This cuts peak memory 35.3 MiB to 3.75 Mib (9.4x less). There is a trade-off, now it's not for general purpose and tied specifically to our needs. |
+| 2a   | Algorithm            | Switching from `std::ranges::sort` to `std::ranges::nth_partition`. |
+| 2b   | Histogram Percentile | Switching from vector to store latencies to using a histogram. This exploits the fact that we have only 1001 valid latency values. There is a trade-off, now it's not for general purpose and tied specifically to our needs. |
+| 3    | Memory-mapping       | Using `mmap` instead of `getline` and `fstream`. |
 
 ## Benchmarks
 
@@ -80,11 +110,7 @@ cmake --preset advanced
 cmake --build --preset advanced
 
 # Benchmark runtime
-hyperfine --warmup 2 --runs 10 './build/basic/demo_log_parser logs.txt' './build/advanced/demo_log_parser logs.txt'
-
-# Peak memory
-/usr/bin/time -v ./build/basic/demo_log_parser logs.txt
-/usr/bin/time -v ./build/advanced/demo_log_parser logs.txt
+hyperfine --warmup 2 --runs 50 './build/basic/demo_log_parser logs.txt' './build/optimized/demo_log_parser logs.txt'
 ```
 
 ## Test Environment
@@ -95,6 +121,6 @@ hyperfine --warmup 2 --runs 10 './build/basic/demo_log_parser logs.txt' './build
 | CPU | AMD EPYC 7763 (2-Core / 4-Threads) |
 | RAM | 16 GB |
 | OS | Ubuntu 24.04.5 LTS |
-| Compiler | LLVM Clang |
+| Compiler | GCC |
 
 We use GitHub Codespaces, so machine is not a bottleneck.

@@ -32,6 +32,7 @@
 #include <string_view>
 
 #include "mapped_file.hpp"
+#include "print_rss_anon.hpp"
 
 namespace {
 
@@ -132,6 +133,7 @@ Report OptimizedLogParser::Parse(const std::filesystem::path& file) {
     data.remove_prefix(pos + 1);
   }
   CalculateStats(histogram, report);
+  PrintRssAnon();
   return report;
 }
 
