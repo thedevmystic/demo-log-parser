@@ -37,9 +37,10 @@ So, an entry may look like:
 
 The advanced implementation is built step by step, and each step is measured:
 
-| Step | Change   | Runtime | Speedup vs. basic |
-|------|----------|---------|-------------------|
-| 0    | Baseline | 3.875 s | 1.0x              |
+| Step | Change            | Runtime | Speedup vs. basic |
+|------|-------------------|---------|-------------------|
+| 0    | Baseline          | 3.875 s | 1.0x              |
+| 1    | Zero-Copy Parsing | 1.150 s | 3.45x             |
 
 ## Benchmarks
 
