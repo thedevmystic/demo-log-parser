@@ -42,9 +42,9 @@ mystic_compile_options(demo_log_parser)
 
 # Define LOG_PARSER_BACKEND macro based on the selected backend
 if(DEMOLOGPARSER_BACKEND STREQUAL "basic")
-    target_compile_definitions(demo_log_parser PRIVATE LOG_PARSER_BACKEND_BASIC)
+  target_compile_definitions(demo_log_parser PRIVATE DEMOLOGPARSER_BACKEND_BASIC)
 elseif(DEMOLOGPARSER_BACKEND STREQUAL "optimized")
-    target_compile_definitions(demo_log_parser PRIVATE LOG_PARSER_BACKEND_OPTIMIZED)
+  target_compile_definitions(demo_log_parser PRIVATE DEMOLOGPARSER_BACKEND_OPTIMIZED)
 else()
     message(FATAL_ERROR "Unknown backend specified: ${DEMOLOGPARSER_BACKEND}. Valid options are 'basic' or 'optimized'.")
 endif()

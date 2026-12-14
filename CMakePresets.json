@@ -63,12 +63,12 @@
       }
     },
     {
-      "name": "advanced",
+      "name": "optimized",
       "inherits": "release",
-      "displayName": "CMake Preset - Advanced Implementation",
-      "description": "Release configuration for advanced backend.",
+      "displayName": "CMake Preset - Optimized Implementation",
+      "description": "Release configuration for optimized backend.",
       "cacheVariables": {
-        "DEMOLOGPARSER_BACKEND": "advanced"
+        "DEMOLOGPARSER_BACKEND": "optimized"
       }
     },
     {
@@ -111,10 +111,10 @@
       "jobs": 0
     },
     {
-      "name": "advanced",
-      "displayName": "CMake Build Preset - Advanced Implementation",
-      "description": "Build the advanced backend.",
-      "configurePreset": "advanced",
+      "name": "optimized",
+      "displayName": "CMake Build Preset - Optimized Implementation",
+      "description": "Build the optimized backend.",
+      "configurePreset": "optimized",
       "jobs": 0
     },
     {
