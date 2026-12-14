@@ -21,23 +21,46 @@
 
 #include "optimized_log_parser.hpp"
 
+#include <algorithm>
 #include <array>
 #include <charconv>
 #include <cstdint>
 #include <cstddef>
 #include <filesystem>
+#include <future>
 #include <map>
 #include <stdexcept>
 #include <string>
 #include <string_view>
+#include <thread>
+#include <vector>
 
 #include "mapped_file.hpp"
-#include "print_rss_anon.hpp"
 
 namespace {
 
 constexpr std::uint16_t kMaxLatency = 1000;
 using Histogram = std::array<std::uint64_t, kMaxLatency + 1>;
+using ErrorMap = std::map<std::string, std::uint64_t>;
+
+struct Partial {
+  Histogram histogram{};
+  ErrorMap errors_per_service;
+};
+
+/// @brief Helper to split data into chunks.
+std::vector<std::string_view> SplitChunks(std::string_view data, std::size_t count) {
+  std::vector<std::string_view> chunks;
+  while (!data.empty() && count > 0) {
+    const std::size_t end =
+        count == 1 ? std::string_view::npos : data.find('\n', data.size() / count);
+    const std::size_t size = end == std::string_view::npos ? data.size() : end + 1;
+    chunks.push_back(data.substr(0, size));
+    data.remove_prefix(size);
+    --count;
+  }
+  return chunks;
+}
 
 /// @brief Helper to parse latency from a string_view.
 std::uint16_t ParseLatency(std::string_view latency_str) {
@@ -55,9 +78,7 @@ std::uint16_t ParseLatency(std::string_view latency_str) {
 }
 
 /// @brief Helper to parse a line from the log file and fills histogram and error_per_service map.
-void ParseLine(std::string_view line,
-               Histogram& histogram,
-               std::map<std::string, std::uint64_t>& errors_per_service) {
+void ParseLine(std::string_view line, Histogram& histogram, ErrorMap& errors_per_service) {
   // Format: [Timestamp] [Level] [Service] [Status] [Latency]
   // We only need to extract Level, Service, and Latency for our report.
   std::array<std::string_view, 5> tokens;
@@ -81,6 +102,21 @@ void ParseLine(std::string_view line,
   if (tokens[1] == "ERROR") {
     errors_per_service[std::string(tokens[2])]++;
   }
+}
+
+/// @brief Helper to parse a chunk of data.
+Partial ParseChunk(std::string_view chunk) {
+  Partial partial{};
+  while (!chunk.empty()) {
+    const std::size_t pos = chunk.find('\n');
+    std::string_view line = (pos == std::string_view::npos) ? chunk : chunk.substr(0, pos);
+    ParseLine(line, partial.histogram, partial.errors_per_service);
+    if (pos == std::string_view::npos) {
+      break;
+    }
+    chunk.remove_prefix(pos + 1);
+  }
+  return partial;
 }
 
 /// @brief Helper to calculate total lines, average and p99 latency from the histogram.
@@ -119,21 +155,27 @@ void CalculateStats(const Histogram& histogram, mystic::Report& report) {
 namespace mystic {
 
 Report OptimizedLogParser::Parse(const std::filesystem::path& file) {
+  MappedFile mapped(file);
+  const std::size_t threads = std::max(1U, std::thread::hardware_concurrency());
+
+  const std::string_view data = mapped.View();
+  std::vector<std::future<Partial>> futures;
+  for (const auto& chunk : SplitChunks(data, threads)) {
+    futures.push_back(std::async(std::launch::async, ParseChunk, chunk));
+  }
+
   Report report{};
   Histogram histogram{};
-  const MappedFile mapped(file);
-  std::string_view data = mapped.View();
-  while (!data.empty()) {
-    std::size_t pos = data.find('\n');
-    std::string_view line = (pos == std::string_view::npos) ? data : data.substr(0, pos);
-    ParseLine(line, histogram, report.errors_per_service);
-    if (pos == std::string_view::npos) {
-      break;
+  for (auto& future : futures) {
+    const Partial partial = future.get();
+    for (std::size_t i = 0; i < histogram.size(); ++i) {
+      histogram[i] += partial.histogram[i];
     }
-    data.remove_prefix(pos + 1);
+    for (const auto& [service, count] : partial.errors_per_service) {
+      report.errors_per_service[service] += count;
+    }
   }
   CalculateStats(histogram, report);
-  PrintRssAnon();
   return report;
 }
 
