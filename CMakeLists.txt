@@ -19,7 +19,7 @@ mystic_setup_options()
 
 # Extra Configuration
 set(DEMOLOGPARSER_BACKEND "basic" CACHE STRING "Backend to use for the log parser")
-set_property(CACHE DEMOLOGPARSER_BACKEND PROPERTY STRINGS "basic" "optimized")
+set_property(CACHE DEMOLOGPARSER_BACKEND PROPERTY STRINGS "basic" "advanced")
 
 # Target
 add_executable(demo_log_parser)
@@ -43,10 +43,10 @@ mystic_compile_options(demo_log_parser)
 # Define LOG_PARSER_BACKEND macro based on the selected backend
 if(DEMOLOGPARSER_BACKEND STREQUAL "basic")
   target_compile_definitions(demo_log_parser PRIVATE DEMOLOGPARSER_BACKEND_BASIC)
-elseif(DEMOLOGPARSER_BACKEND STREQUAL "optimized")
-  target_compile_definitions(demo_log_parser PRIVATE DEMOLOGPARSER_BACKEND_OPTIMIZED)
+elseif(DEMOLOGPARSER_BACKEND STREQUAL "advanced")
+  target_compile_definitions(demo_log_parser PRIVATE DEMOLOGPARSER_BACKEND_ADVANCED)
 else()
-    message(FATAL_ERROR "Unknown backend specified: ${DEMOLOGPARSER_BACKEND}. Valid options are 'basic' or 'optimized'.")
+    message(FATAL_ERROR "Unknown backend specified: ${DEMOLOGPARSER_BACKEND}. Valid options are 'basic' or 'advanced'.")
 endif()
 
 # Linting

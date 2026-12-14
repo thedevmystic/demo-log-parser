@@ -34,7 +34,6 @@
 
 namespace {
 
-/// @brief Helper to read a file and return ifstream object.
 std::ifstream ReadFile(const std::filesystem::path& file) {
   std::ifstream ifs(file);
   if (!ifs.is_open()) {
@@ -43,7 +42,6 @@ std::ifstream ReadFile(const std::filesystem::path& file) {
   return ifs;
 }
 
-/// @brief Helper to parse a line from the log file and fills latencies and error_per_service map.
 void ParseLine(const std::string& line,
                std::vector<std::uint16_t>& latencies,
                std::map<std::string, std::uint64_t>& error_per_service) {
@@ -65,7 +63,6 @@ void ParseLine(const std::string& line,
   }
 }
 
-/// @brief Helper to calculate average latency from the latencies vector.
 double CalculateAverageLatency(const std::vector<std::uint16_t>& latencies) {
   if (latencies.empty()) {
     return 0;
@@ -79,7 +76,6 @@ double CalculateAverageLatency(const std::vector<std::uint16_t>& latencies) {
   return static_cast<double>(sum) / static_cast<double>(latencies.size());
 }
 
-/// @brief Helper to calculate p99 latency from the latencies vector. Assumes the vector is sorted.
 double CalculateP99Latency(const std::vector<std::uint16_t>& latencies) {
   if (latencies.empty()) {
     return 0;

@@ -5,8 +5,8 @@
 #include "log_parser_base.hpp"
 #if defined(DEMOLOGPARSER_BACKEND_BASIC)
 #  include "basic_log_parser.hpp"
-#elif defined(DEMOLOGPARSER_BACKEND_OPTIMIZED)
-#  include "optimized_log_parser.hpp"
+#elif defined(DEMOLOGPARSER_BACKEND_ADVANCED)
+#  include "advanced_log_parser.hpp"
 #endif
 
 namespace {
@@ -23,8 +23,8 @@ const char* ParseArgs(const int argc, const char* argv[]) {
 std::unique_ptr<mystic::LogParserBase> CreateParser() {
 #if defined(DEMOLOGPARSER_BACKEND_BASIC)
   return std::make_unique<mystic::BasicLogParser>();
-#elif defined(DEMOLOGPARSER_BACKEND_OPTIMIZED)
-  return std::make_unique<mystic::OptimizedLogParser>();
+#elif defined(DEMOLOGPARSER_BACKEND_ADVANCED)
+  return std::make_unique<mystic::AdvancedLogParser>();
 #else
 #  error "No backend defined."
 #endif
@@ -33,8 +33,8 @@ std::unique_ptr<mystic::LogParserBase> CreateParser() {
 void PrintReport(const mystic::Report& report) {
 #if defined(DEMOLOGPARSER_BACKEND_BASIC)
   std::cout << "Backend: BasicLogParser\n";
-#elif defined(DEMOLOGPARSER_BACKEND_OPTIMIZED)
-  std::cout << "Backend: OptimizedLogParser\n";
+#elif defined(DEMOLOGPARSER_BACKEND_ADVANCED)
+  std::cout << "Backend: AdvancedLogParser\n";
 #endif
   std::cout << "Total lines: " << report.total_lines << "\n";
   std::cout << "Errors per service:\n";
@@ -48,7 +48,6 @@ void PrintReport(const mystic::Report& report) {
 }  // namespace
 
 int main(const int argc, const char* argv[]) {
-  // Read args
   const char* file = ParseArgs(argc, argv);
   if (!file) {
     return 1;

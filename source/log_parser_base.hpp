@@ -15,13 +15,6 @@
 /// ------------------------------------------------------------------------------------------------
 /// @file log_parser_base.hpp
 /// @brief This file defines base class for all log parsers.
-///
-/// It defines:
-/// - `Level`: An enum class representing log levels.
-/// - `Service`: An enum class representing valid services.
-/// - `Report`: A struct to hold the report data after parsing logs.
-/// - `LogParserBase`: A base class for all log parsers.
-///
 /// @author thedevmystic (Surya) <thedevmystic@gmail>
 /// @license Apache-2.0
 /// ------------------------------------------------------------------------------------------------

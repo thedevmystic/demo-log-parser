@@ -19,18 +19,18 @@
 /// @license Apache-2.0
 /// ------------------------------------------------------------------------------------------------
 
-#ifndef MYSTIC_OPTIMIZED_LOG_PARSER_HPP_
-#define MYSTIC_OPTIMIZED_LOG_PARSER_HPP_
+#ifndef MYSTIC_ADVANCED_LOG_PARSER_HPP_
+#define MYSTIC_ADVANCED_LOG_PARSER_HPP_
 
 #include "log_parser_base.hpp"
 
 namespace mystic {
 
-/// @brief Optimized log parser class.
-class OptimizedLogParser : public LogParserBase {
+/// @brief Advanced log parser class.
+class AdvancedLogParser : public LogParserBase {
  public:
-  /// @brief Constructor for OptimizedLogParser.
-  OptimizedLogParser() = default;
+  /// @brief Constructor for AdvancedLogParser.
+  AdvancedLogParser() = default;
 
   /// @brief Parses the log file and generates a report.
   /// @param file The path to the log file to be parsed.
@@ -40,4 +40,4 @@ class OptimizedLogParser : public LogParserBase {
 
 }  // namespace mystic
 
-#endif  // MYSTIC_OPTIMIZED_LOG_PARSER_HPP_
+#endif  // MYSTIC_ADVANCED_LOG_PARSER_HPP_
