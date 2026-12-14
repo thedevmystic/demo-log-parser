@@ -37,19 +37,21 @@ So, an entry may look like:
 
 The advanced implementation is built step by step, and each step is measured:
 
-| Step | Change            | Runtime | Speedup vs. basic |
-|------|-------------------|---------|-------------------|
-| 0    | Baseline          | 3.875 s | 1.0x              |
-| 1    | Zero-copy Parsing | 1.150 s | 3.45x             |
-| 2a   | Algorithm         | 0.752 s | 5.16x             |
+| Step | Change               | Runtime | Speedup vs. basic |
+|------|--------------------- |---------|-------------------|
+| 0    | Baseline             | 3.875 s | 1.0x              |
+| 1    | Zero-copy Parsing    | 1.150 s | 3.45x             |
+| 2a   | Algorithm            | 0.752 s | 5.16x             |
+| 2b   | Histogram Percentile | 0.711 s | 5.5x              |
 
 ## What Changed?
 
-| Step | Change            | Description |
-| ---- | ----------------- | ----------- |
-| 0    | Baseline          | A naive implementation using `getline`, string streams, and sorting. |
-| 1    | Zero-copy Parsing | Switching from strings and streams to `string_view` and `std::from_chars` manual parsing. |
-| 2a   | Algorithm         | Switching from `std::sort` to `std::nth_partition`. |
+| Step | Change               | Description |
+| ---- | -------------------- | ----------- |
+| 0    | Baseline             | A naive implementation using `getline`, string streams, and sorting. |
+| 1    | Zero-copy Parsing    | Switching from strings and streams to `string_view` and `std::from_chars` manual parsing. |
+| 2a   | Algorithm            | Switching from `std::sort` to `std::nth_partition`. |
+| 2b   | Histogram Percentile | Switching from vector to store latencies to using a histogram. This exploits the fact that we have only 1000 valid latency values. This cuts peak memory 35.3 MiB to 3.75 Mib (9.4x less). There is a trade-off, now it's not for general purpose and tied specifically to our needs. |
 
 ## Benchmarks
 
