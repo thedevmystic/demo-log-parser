@@ -26,25 +26,17 @@
 #include <cstdint>
 #include <cstddef>
 #include <filesystem>
-#include <fstream>
 #include <map>
 #include <stdexcept>
 #include <string>
 #include <string_view>
 
+#include "mapped_file.hpp"
+
 namespace {
 
 constexpr std::uint16_t kMaxLatency = 1000;
 using Histogram = std::array<std::uint64_t, kMaxLatency + 1>;
-
-/// @brief Helper to read a file and return ifstream object.
-std::ifstream ReadFile(const std::filesystem::path& file) {
-  std::ifstream ifs(file);
-  if (!ifs.is_open()) {
-    throw std::runtime_error("Failed to open file: " + file.string());
-  }
-  return ifs;
-}
 
 /// @brief Helper to parse latency from a string_view.
 std::uint16_t ParseLatency(std::string_view latency_str) {
@@ -64,7 +56,7 @@ std::uint16_t ParseLatency(std::string_view latency_str) {
 /// @brief Helper to parse a line from the log file and fills histogram and error_per_service map.
 void ParseLine(std::string_view line,
                Histogram& histogram,
-               std::map<std::string, std::uint64_t>& error_per_service) {
+               std::map<std::string, std::uint64_t>& errors_per_service) {
   // Format: [Timestamp] [Level] [Service] [Status] [Latency]
   // We only need to extract Level, Service, and Latency for our report.
   std::array<std::string_view, 5> tokens;
@@ -86,7 +78,7 @@ void ParseLine(std::string_view line,
   }
   histogram[latency]++;
   if (tokens[1] == "ERROR") {
-    error_per_service[std::string(tokens[2])]++;
+    errors_per_service[std::string(tokens[2])]++;
   }
 }
 
@@ -126,12 +118,18 @@ void CalculateStats(const Histogram& histogram, mystic::Report& report) {
 namespace mystic {
 
 Report OptimizedLogParser::Parse(const std::filesystem::path& file) {
-  Report report;
+  Report report{};
   Histogram histogram{};
-  std::ifstream ifs = ReadFile(file);
-  std::string line;
-  while (std::getline(ifs, line)) {
+  const MappedFile mapped(file);
+  std::string_view data = mapped.View();
+  while (!data.empty()) {
+    std::size_t pos = data.find('\n');
+    std::string_view line = (pos == std::string_view::npos) ? data : data.substr(0, pos);
     ParseLine(line, histogram, report.errors_per_service);
+    if (pos == std::string_view::npos) {
+      break;
+    }
+    data.remove_prefix(pos + 1);
   }
   CalculateStats(histogram, report);
   return report;
