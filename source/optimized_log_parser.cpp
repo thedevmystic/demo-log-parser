@@ -22,17 +22,17 @@
 #include "optimized_log_parser.hpp"
 
 #include <algorithm>
+#include <array>
+#include <charconv>
 #include <cstdint>
 #include <cstddef>
 #include <filesystem>
 #include <fstream>
 #include <map>
-#include <sstream>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 #include <vector>
-
-#include "log_parser_base.hpp"
 
 namespace {
 
@@ -45,25 +45,43 @@ std::ifstream ReadFile(const std::filesystem::path& file) {
   return ifs;
 }
 
-/// @brief Helper to parse a line from the log file and fills latencies and error_per_service map.
-void ParseLine(const std::string& line,
-               std::vector<std::uint16_t>& latencies,
-               std::map<std::string, std::uint64_t>& error_per_service) {
-  std::istringstream iss(line);
+/// @brief Helper to parse latency from a string_view.
+std::uint16_t ParseLatency(std::string_view latency_str) {
+  const char* const begin = latency_str.data();
+  const char* const end = latency_str.data() + latency_str.size();
 
-  std::string timestamp;
-  std::string level;
-  std::string service;
-  std::uint16_t status = 0;
   std::uint16_t latency = 0;
+  const auto [ptr, ec] = std::from_chars(begin, end, latency);
 
-  if (!(iss >> timestamp >> level >> service >> status >> latency)) {
-    throw std::runtime_error("Failed to parse line: " + line);
+  if (ec != std::errc() || ptr != end) {
+    throw std::runtime_error("Failed to parse latency: " + std::string(latency_str));
   }
 
-  latencies.push_back(latency);
-  if (level == "ERROR") {
-    error_per_service[service]++;
+  return latency;
+}
+
+/// @brief Helper to parse a line from the log file and fills latencies and error_per_service map.
+void ParseLine(std::string_view line,
+               std::vector<std::uint16_t>& latencies,
+               std::map<std::string, std::uint64_t>& error_per_service) {
+  // Format: [Timestamp] [Level] [Service] [Status] [Latency]
+  // We only need to extract Level, Service, and Latency for our report.
+  std::array<std::string_view, 5> tokens;
+  std::string_view remaining = line;
+
+  for (std::size_t i = 0; i < tokens.size() - 1; ++i) {
+    std::size_t pos = remaining.find(' ');
+    if (pos == std::string_view::npos) {
+      throw std::runtime_error("Failed to parse line: " + std::string(line));
+    }
+    tokens[i] = remaining.substr(0, pos);
+    remaining.remove_prefix(pos + 1);
+  }
+  tokens.back() = remaining;
+
+  latencies.push_back(ParseLatency(tokens[4]));
+  if (tokens[1] == "ERROR") {
+    error_per_service[std::string(tokens[2])]++;
   }
 }
 

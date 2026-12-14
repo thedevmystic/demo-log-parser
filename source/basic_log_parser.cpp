@@ -32,8 +32,6 @@
 #include <string>
 #include <vector>
 
-#include "log_parser_base.hpp"
-
 namespace {
 
 /// @brief Helper to read a file and return ifstream object.
